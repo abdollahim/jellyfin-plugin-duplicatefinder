@@ -10,21 +10,21 @@ A Jellyfin plugin that finds duplicate and similar movies in your library.
 1. In Jellyfin, go to **Dashboard → Plugins → Repositories → Add**.
 2. Enter a name, such as `Duplicate Finder`, and this URL:
    ```
-   https://raw.githubusercontent.com/OWNER/REPO/main/manifest.json
+   https://raw.githubusercontent.com/abdollahim/jellyfin-plugin-duplicatefinder/master/manifest.json
    ```
 3. Save. Then open **Catalog**, find **Duplicate Finder**, and click **Install**.
 4. Restart Jellyfin when asked.
 
 ### Option 2: Manual install
 
-1. Download the latest zip from the [Releases page](https://github.com/OWNER/REPO/releases).
+1. Download the latest zip from the [Releases page](https://github.com/abdollahim/jellyfin-plugin-duplicatefinder/releases).
 2. Stop Jellyfin.
 3. Extract the DLL into a folder in your Jellyfin plugins directory, for example:
    `C:\ProgramData\Jellyfin\Server\plugins\DuplicateFinder_0.3.4.0\`
 4. Start Jellyfin, then open **Dashboard → Plugins → Duplicate Finder**.
 
 **Download link (latest release):**
-https://github.com/OWNER/REPO/releases/download/v0.3.4/Jellyfin.Plugin.DuplicateFinder_0.3.4.0.zip
+https://github.com/abdollahim/jellyfin-plugin-duplicatefinder/releases/download/v0.3.4/Jellyfin.Plugin.DuplicateFinder_0.3.4.0.zip
 
 ## Requirements
 
@@ -72,3 +72,4 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
