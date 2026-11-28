@@ -4,8 +4,8 @@
     "name": "Duplicate Finder",
     "description": "Finds duplicate and similar movies in your library. Read-only.",
     "overview": "Find duplicate movies in your library.",
-    "owner": "Majid Abdollahi",
-    "category": "General",
+    "owner": "abdollahim",
+    "category": "MoviesAndShows",
     "imageUrl": "",
     "versions": [
       {
@@ -19,4 +19,6 @@
     ]
   }
 ]
+
+
 
