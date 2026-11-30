@@ -223,7 +223,7 @@ public class DuplicateScanService
             foreach (var v in versions.Skip(1))
             {
                 // Close scores are not decisive, so ask the user instead of recommending removal.
-                v.Recommendation = best.Score - v.Score >= 5 ? "remove" : "review";
+                v.Recommendation = best.Score - v.Score >= 2 ? "remove" : "review";
             }
         }
 
@@ -292,6 +292,7 @@ public class DuplicateScanService
             SizeBytes = SizeOf(path),
             Container = Path.GetExtension(path).TrimStart('.').ToLowerInvariant(),
             VideoCodec = video?.Codec ?? string.Empty,
+            Width = video?.Width ?? 0,
             Height = video?.Height ?? 0,
             Source = DetectSource(name),
             IsDubbed = DubRe.IsMatch(name) || audioLanguages >= 2,

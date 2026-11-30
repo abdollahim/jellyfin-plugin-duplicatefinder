@@ -1,6 +1,6 @@
 name: "Duplicate Finder"
 guid: "bd622318-4e30-4155-9f90-f0cbfeeedff2"
-version: "0.3.4.0"
+version: "0.3.5.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 owner: "abdollahim"

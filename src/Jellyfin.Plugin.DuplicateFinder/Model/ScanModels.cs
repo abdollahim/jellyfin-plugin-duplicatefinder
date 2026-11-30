@@ -22,13 +22,20 @@ public class MediaVersion
     public string Sha256 { get; set; } = "";
     public string Container { get; set; } = "";
     public string VideoCodec { get; set; } = "";
+    public int Width { get; set; }
     public int Height { get; set; }
     public string Source { get; set; } = "";
     public bool IsDubbed { get; set; }
     public bool HasHardSub { get; set; }
     public int AudioTracks { get; set; }
     public int SubtitleTracks { get; set; }
+
+    // Three separate axes, plus their sum for sorting only.
+    public int QualityScore { get; set; }
+    public int AudioScore { get; set; }
+    public int SubtitleScore { get; set; }
     public int Score { get; set; }
+
     // keep | remove | review | equal (identical copies, user chooses)
     public string Recommendation { get; set; } = "review";
     public List<string> Reasons { get; set; } = new();

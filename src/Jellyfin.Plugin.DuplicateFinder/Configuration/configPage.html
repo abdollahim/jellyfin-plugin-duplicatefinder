@@ -24,7 +24,7 @@
           <div class="checkboxContainer checkboxContainer-withDescription">
             <label class="emby-checkbox-label">
               <input is="emby-checkbox" type="checkbox" id="PreferDubbed" />
-              <span>Prefer dubbed versions (the non-dubbed copy becomes a removal candidate)</span>
+              <span>Prefer dubbed audio (adds to the audio score)</span>
             </label>
           </div>
           <div>
@@ -108,6 +108,12 @@
             + (opts.title ? ' title="' + esc(opts.title) + '"' : '') + '>' + label + '</th>';
         };
 
+        // Shows one axis score, with its points listed on hover.
+        var axis = function (score, reasons, prefix) {
+          var t = (reasons || []).filter(function (r) { return r.indexOf(prefix) === 0; }).join('; ');
+          return '<span title="' + esc(t) + '">' + score + '</span>';
+        };
+
         var kindPill = function (g) {
           if (g.Kind === 'identical') return pill('#1565c0', 'Identical: same content, you choose which to keep');
           if (g.Kind === 'same-spec') return pill('#ef6c00', 'Same specs, different content: review');
@@ -138,7 +144,9 @@
             + pill('#2e7d32', count('version') + ' different versions') + ' '
             + pill('#6d4c41', low + ' title only') + '</p>'
             + '<p style="opacity:.75">&#10004; keep (recommended) &nbsp; &#10006; remove candidate &nbsp; '
-            + '= identical copies, you choose &nbsp; ? review. Keep score: higher means better to keep. Hover a score for its breakdown.</p>';
+            + '= identical copies, you choose &nbsp; ? review.</p>'
+            + '<p style="opacity:.75">Quality, Audio and Subs are scored separately, so you can weigh them by your own priorities. '
+            + 'Keep score is their sum, for sorting only. Hover a number to see its points.</p>';
 
           if (groups.length === 0) {
             $('results').innerHTML = '<p>No duplicates found.</p>';
@@ -151,15 +159,19 @@
                 + '<button type="button" disabled title="Deletion comes in a later version" style="' + btnDelete + '">Delete (later)</button>'
                 + '<a target="_blank" rel="noopener" href="' + esc(movieUrl(v.ItemId)) + '" style="' + btnOpen + '">Open movie</a>'
                 + '</div>';
+              var subsText = v.HasHardSub ? 'Burned-in' : (v.SubtitleTracks ? v.SubtitleTracks + ' built-in' : 'None');
               return '<tr>'
                 + td(mark(v.Recommendation))
                 + td(esc(v.Path), { left: true, wrap: true })
                 + td(gb(v.SizeBytes))
-                + td(v.Height ? v.Height + 'p' : '-')
+                + td(v.Width && v.Height ? v.Width + '&times;' + v.Height : '-')
                 + td(esc(v.VideoCodec || '-'))
                 + td(esc(v.Source || '-'))
                 + td(v.IsDubbed ? 'Yes' : 'No')
-                + td((v.HasHardSub ? 'Hard' : 'Soft') + ' (' + v.SubtitleTracks + ')')
+                + td(esc(subsText))
+                + td(axis(v.QualityScore, v.Reasons, 'Quality:'))
+                + td(axis(v.AudioScore, v.Reasons, 'Audio:'))
+                + td(axis(v.SubtitleScore, v.Reasons, 'Subtitles:'))
                 + td('<b>' + v.Score + '</b>', { title: v.Reasons.join('; ') })
                 + td(actions)
                 + '</tr>';
@@ -175,7 +187,11 @@
               + '<thead><tr>'
               + th('Keep') + th('File', { left: true }) + th('Size') + th('Resolution') + th('Codec')
               + th('Source') + th('Dubbed') + th('Subtitles')
-              + th('Keep score', { title: 'Higher means better to keep' }) + th('Action')
+              + th('Quality', { title: 'Resolution tier, source and codec' })
+              + th('Audio', { title: 'Dubbed audio and audio tracks' })
+              + th('Subs', { title: 'Built-in and burned-in subtitles' })
+              + th('Keep score', { title: 'Sum of the three scores, for sorting only' })
+              + th('Action')
               + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
               + '</div></div>';
           }).join('');
@@ -238,7 +254,7 @@
             .then(poll).catch(showError);
         });
 
-        // Verify buttons are rendered inside #results, so one listener handles them all.
+        // Check hash buttons are rendered inside #results, so one listener handles them all.
         $('results').addEventListener('click', function (e) {
           var gid = e.target && e.target.getAttribute ? e.target.getAttribute('data-verify') : null;
           if (!gid) { return; }

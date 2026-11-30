@@ -6,6 +6,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-11-20
+
+### Changed
+- Scores are separate for Quality, Audio and Subtitles. The total is only for sorting, so
+  you choose by your own priorities.
+- Quality uses the video width, not height. Letterboxed 1080p films (for example 802p)
+  now score as 1080p.
+- Quality tiers: 2160p, 1080p, 720p, 480p and below. A lower tier loses to a higher one,
+  even when the higher one is not dubbed.
+- Dubbed audio is scored only in the audio axis, and only when "Prefer dubbed audio" is on.
+- Built-in subtitle tracks score 4 for one track and 6 for two or more. Burned-in subtitles
+  score 2, because they cannot be turned off.
+- A recommendation to remove needs a score gap of 2 or more. Smaller gaps are marked for review.
+- Each version row shows Quality, Audio and Subs points.
+
+### Fixed
+- Letterboxed 1080p films were scored as 720p, which lowered their scores.
+
 ## [0.3.4] - 2026-11-20
 
 ### Added
@@ -17,6 +35,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
   runs during the scan.
 - Groups with the same specs and size are shown as "not verified" until they are checked.
 - Open movie and Delete (later) use the same button shape. Only the colors differ.
+- Hash button label changed from "Verify identical (hash)" to "Check hash".
 - Page styling uses inline styles only, so pills and buttons appear as designed.
 
 ### Fixed
