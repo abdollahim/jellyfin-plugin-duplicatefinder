@@ -128,3 +128,73 @@ if ($CreateRelease) {
     Write-Host "  $shaPath"
     Write-Host "Or run again with -CreateRelease (needs GitHub CLI)."
 }
+
+if ($CreateRelease) {
+    Write-Host "== 8. Plugin manifest" -ForegroundColor Cyan
+
+    # Owner and repository come from the git remote
+    $remote = git remote get-url origin
+    if ($remote -notmatch 'github\.com[:/]([^/]+)/([^/.]+?)(\.git)?$') { Fail "Unexpected remote: $remote" }
+    $owner = $Matches[1]
+    $repo = $Matches[2]
+
+    $guid = [regex]::Match($buildYaml, 'guid:\s*"([^"]+)"').Groups[1].Value
+    $targetAbi = [regex]::Match($buildYaml, 'targetAbi:\s*"([^"]+)"').Groups[1].Value
+    if (-not $guid -or -not $targetAbi) { Fail "Could not read guid or targetAbi from build.yaml." }
+
+    $sourceUrl = "https://github.com/$owner/$repo/releases/download/$tag/$zipName"
+    $manifestPath = Join-Path $PSScriptRoot "manifest.json"
+    $all = @(Get-Content $manifestPath -Raw | ConvertFrom-Json)
+    $entry = $all | Where-Object { $_.guid -eq $guid } | Select-Object -First 1
+    if (-not $entry) { Fail "No plugin with guid $guid in manifest.json." }
+
+    if (@($entry.versions) | Where-Object { $_.version -eq $fourPart }) {
+        Write-Host "manifest.json already has $fourPart. Nothing to add."
+    } else {
+        # GitHub can take a moment to serve a new asset, so retry the download.
+        $downloaded = Join-Path $env:TEMP "dupfinder-verify-$fourPart.zip"
+        $downloadedOk = $false
+        for ($i = 1; $i -le 10; $i++) {
+            try {
+                Invoke-WebRequest -Uri $sourceUrl -OutFile $downloaded -UseBasicParsing
+                $downloadedOk = $true
+                break
+            } catch {
+                Write-Host "Asset not ready yet (attempt $i). Waiting 10 seconds..."
+                Start-Sleep -Seconds 10
+            }
+        }
+        if (-not $downloadedOk) { Fail "Could not download $sourceUrl to verify it." }
+
+        # The published zip must match the local zip, or the checksum would be wrong for users.
+        $localMd5 = (Get-FileHash $zipPath -Algorithm MD5).Hash.ToLower()
+        $remoteMd5 = (Get-FileHash $downloaded -Algorithm MD5).Hash.ToLower()
+        if ($remoteMd5 -ne $localMd5) { Fail "Published zip MD5 $remoteMd5 does not match local $localMd5." }
+        Write-Host "Verified published zip. MD5: $remoteMd5"
+
+        $newVersion = [pscustomobject]@{
+            version   = $fourPart
+            changelog = "See CHANGELOG.md in the repository."
+            targetAbi = $targetAbi
+            sourceUrl = $sourceUrl
+            checksum  = $remoteMd5
+            timestamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+        }
+        $entry.versions = @($newVersion) + @($entry.versions)
+
+        $out = $all | ConvertTo-Json -Depth 10
+        if ($out.TrimStart() -notmatch '^\[') { $out = "[`n$out`n]" }
+        [System.IO.File]::WriteAllText($manifestPath, $out + "`n", (New-Object System.Text.UTF8Encoding($false)))
+        Write-Host "Added $fourPart to manifest.json."
+
+        Run "git" @("add", "manifest.json")
+        git diff --cached --quiet
+        if ($LASTEXITCODE -ne 0) {
+            Run "git" @("commit", "-m", "Add $fourPart to plugin manifest")
+            Run "git" @("push")
+            Write-Host "manifest.json committed and pushed." -ForegroundColor Green
+        } else {
+            Write-Host "No manifest changes to commit."
+        }
+    }
+}
